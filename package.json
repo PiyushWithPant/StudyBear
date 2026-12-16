@@ -1,0 +1,21 @@
+{
+  "name": "scholargpt-cloudflare",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.19.0"
+  },
+  "scripts": {
+    "build": "node cloudflare/build.mjs",
+    "dev": "npm run build && wrangler pages dev dist",
+    "worker:dev": "npm run build && wrangler dev --config wrangler.worker.jsonc",
+    "worker:deploy": "npm run build && wrangler deploy --config wrangler.worker.jsonc",
+    "test": "node --test cloudflare/test/*.test.mjs"
+  },
+  "dependencies": {
+    "pdfjs-dist": "6.5.438"
+  },
+  "devDependencies": {
+    "wrangler": "4.173.1"
+  }
+}

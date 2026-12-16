@@ -1,6 +1,25 @@
 # 📚 ScholarGPT
 
-ScholarGPT is a production-ready, zero-cost Retrieval-Augmented Generation (RAG) workspace designed to extract precise insights from your personal & private research data. By leveraging LangChain, Streamlit, and an in-memory ChromaDB vector store, the application creates an isolated semantic search matrix for any uploaded PDF, allowing users to execute deterministic Q&A without data persistence or cloud-hosting overhead so your data remains safe completely.
+## Cloudflare Pages deployment (in progress)
+
+The new interface uses PDF.js in the browser and is configured for Cloudflare Pages. Pages forwards API requests through a service binding to the existing `scholargpt-demo` Worker, which uses Cloudflare Workers AI embeddings and Llama 3.3 70B for answers. It accepts a PDF up to 10 MB and 10 questions per document session. Extracted text and questions are sent to Cloudflare; do not upload sensitive documents. Free AI usage is shared and limited, and availability is not guaranteed.
+
+With Node.js 22.19 or later:
+
+```text
+npm install
+npm test
+npm run build
+npm run dev
+```
+
+Pages Git integration should use the repository root, `main` as its production branch, `npm run build` as its build command, and `dist` as its output directory. Set the build environment variable `SKIP_DEPENDENCY_INSTALL=1` and use `npm ci && npm run build` instead if automatic dependency detection also tries to install the original Python dependencies. `.nvmrc` selects the Node version. The Pages project name must match `wrangler.jsonc`; if the preferred name is unavailable, update it to the actual project name.
+
+The backend Worker must exist in the same Cloudflare account under the service name in `wrangler.jsonc`. `npm run worker:deploy` deploys that Worker and should only be run intentionally. Workers AI calls require an eligible Cloudflare account and consume its allowance, including during local development. The browser-side question limit and approximate per-IP rate limit do not prevent all abuse. The Worker-hosted version was tested with a sample PDF and real AI; the Pages integration has not yet been deployed or verified end to end.
+
+The original Google/Groq Streamlit implementation remains below and in `app.py` and `backend.py`. Its setup requires both `GOOGLE_API_KEY` and `GROQ_API_KEY`.
+
+The original ScholarGPT application is a Retrieval-Augmented Generation (RAG) workspace for asking questions about a PDF. It uses LangChain, Streamlit, and a transient ChromaDB vector store. It is a prototype: answers can be incorrect, API usage is subject to provider limits, and uploaded data is sent to external AI providers.
 
 ---
 
@@ -15,8 +34,8 @@ ScholarGPT is a production-ready, zero-cost Retrieval-Augmented Generation (RAG)
 
 ## 🚀 Key Features
 
-* **Zero-Cost Infrastructure:** Runs entirely inside free developer tiers and local server memory.
-* **Transient Data Lifecycle:** Uploaded documents are parsed, chunked, and indexed on-the-fly. No data is written to permanent storage, ensuring absolute session privacy.
+* **Free-tier goal:** The application can use provider free tiers where available, subject to their quotas and terms.
+* **Transient Index:** Documents are indexed without a Chroma persistence directory. The app writes a temporary PDF to disk during processing and sends text to Google and Groq.
 * **Recursive Parsing:** Leverages a `RecursiveCharacterTextSplitter` configured for a 1,000-character chunk size and 200-character overlap to preserve semantic context across multi-column academic layouts.
 * **Rate-Limit Safeguards:** Implements Streamlit form barriers to freeze execution during active typing, preventing rapid keystroke script refreshes from exhausting API quotas.
 
@@ -81,6 +100,7 @@ pip install -r requirements.txt
 
 ```
 GOOGLE_API_KEY="YourSecretKey..."
+GROQ_API_KEY="YourSecretKey..."
 ```
 
 5. Launch the streamlit server
