@@ -1,8 +1,10 @@
-# 📚 ScholarGPT
+# 📚 StudyBear
+
+**Read beyond the page. Think beyond the answer.**
 
 ## Cloudflare Pages deployment (in progress)
 
-The new interface uses PDF.js in the browser and is configured for Cloudflare Pages. Pages forwards API requests through a service binding to the existing `scholargpt-demo` Worker, which uses Cloudflare Workers AI embeddings and Llama 3.3 70B for answers. It accepts a PDF up to 10 MB and 10 questions per document session. Extracted text and questions are sent to Cloudflare; do not upload sensitive documents. Free AI usage is shared and limited, and availability is not guaranteed.
+The StudyBear interface uses PDF.js in the browser and is configured for Cloudflare Pages. Pages forwards API requests through a service binding to the `studybear` Worker, which uses Cloudflare Workers AI embeddings and Llama 3.3 70B for answers. It accepts a PDF up to 10 MB and 10 questions per document session. Extracted text and questions are sent to Cloudflare; do not upload sensitive documents. Free AI usage is shared and limited, and availability is not guaranteed.
 
 With Node.js 22.19 or later:
 
@@ -13,13 +15,13 @@ npm run build
 npm run dev
 ```
 
-Pages Git integration should use the repository root, `main` as its production branch, `npm run build` as its build command, and `dist` as its output directory. Set the build environment variable `SKIP_DEPENDENCY_INSTALL=1` and use `npm ci && npm run build` instead if automatic dependency detection also tries to install the original Python dependencies. `.nvmrc` selects the Node version. The Pages project name must match `wrangler.jsonc`; if the preferred name is unavailable, update it to the actual project name.
+Pages Git integration should use the repository root, `main` as its production branch, `npm run build` as its build command, and `dist` as its output directory. Set the build environment variable `SKIP_DEPENDENCY_INSTALL=1` and use `npm ci && npm run build` instead if automatic dependency detection also tries to install the original Python dependencies. `.nvmrc` selects the Node version. The Pages project name must match `wrangler.jsonc`; if `studybear` is unavailable, update it to the actual project name.
 
 The backend Worker must exist in the same Cloudflare account under the service name in `wrangler.jsonc`. `npm run worker:deploy` deploys that Worker and should only be run intentionally. Workers AI calls require an eligible Cloudflare account and consume its allowance, including during local development. The browser-side question limit and approximate per-IP rate limit do not prevent all abuse. The Worker-hosted version was tested with a sample PDF and real AI; the Pages integration has not yet been deployed or verified end to end.
 
 The original Google/Groq Streamlit implementation remains below and in `app.py` and `backend.py`. Its setup requires both `GOOGLE_API_KEY` and `GROQ_API_KEY`.
 
-The original ScholarGPT application is a Retrieval-Augmented Generation (RAG) workspace for asking questions about a PDF. It uses LangChain, Streamlit, and a transient ChromaDB vector store. It is a prototype: answers can be incorrect, API usage is subject to provider limits, and uploaded data is sent to external AI providers.
+The original StudyBear Streamlit application is a Retrieval-Augmented Generation (RAG) workspace for asking questions about a PDF. It uses LangChain, Streamlit, and a transient ChromaDB vector store. It is a prototype: answers can be incorrect, API usage is subject to provider limits, and uploaded data is sent to external AI providers.
 
 ---
 
@@ -44,7 +46,7 @@ The original ScholarGPT application is a Retrieval-Augmented Generation (RAG) wo
 ## 📂 Project Structure
 
 ```text
-scholar_gpt/
+studybear/
 │
 ├── .env                # Local API Keys (Excluded from version control)
 ├── .gitignore          # Git exclusion rules 
@@ -61,13 +63,13 @@ scholar_gpt/
 1. Clone the Workspace
 
 ```
-git clone https://github.com/PiyushWithPant/ScholarGPT.git
+git clone https://github.com/PiyushWithPant/ScholarGPT.git StudyBear
 ```
 
 Go to the root dir
 
 ```
-cd scholar-gpt
+cd StudyBear
 ```
 
 2. Create virtual env

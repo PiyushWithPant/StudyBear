@@ -1,8 +1,10 @@
-# ScholarGPT: Project Notes
+# StudyBear: Project Notes
 
-## Cloudflare migration in progress
+My motto: **Read beyond the page. Think beyond the answer.**
 
-I am moving the interface to Cloudflare Pages with GitHub-connected deployments. Pages forwards API requests through a service binding to the existing `scholargpt-demo` Worker. The Worker uses Workers AI's `@cf/meta/llama-3.3-70b-instruct-fp8-fast` for answers and `@cf/baai/bge-base-en-v1.5` for embeddings. The previous Streamlit implementation and its Google/Groq model configuration remain in `app.py` and `backend.py` as a backup.
+## StudyBear and Cloudflare migration
+
+I am renaming the project to StudyBear and preparing its interface for Cloudflare Pages with GitHub-connected deployments. Pages is configured to forward API requests through a service binding to a `studybear` Worker. The Worker uses Workers AI's `@cf/meta/llama-3.3-70b-instruct-fp8-fast` for answers and `@cf/baai/bge-base-en-v1.5` for embeddings. The previous Streamlit implementation and its Google/Groq model configuration remain in `app.py` and `backend.py` as a backup. The old `scholargpt-demo` Worker remains deployed until the renamed setup is deployed and verified.
 
 The new interface uses PDF.js to extract text in the browser, sends text chunks to Workers AI for embeddings, and keeps the resulting vectors in browser memory. Questions are embedded and matched against those vectors; the three closest chunks and the question are sent to the answer model. The PDF itself is not uploaded to the Worker. Text and questions are sent to Cloudflare and should not be treated as private or suitable for sensitive data.
 
@@ -12,9 +14,24 @@ See `cloudflare/`, `functions/`, `package.json`, `wrangler.jsonc` (Pages), and `
 
 ## What I am building
 
-ScholarGPT is my AI research assistant and study buddy. It lets a user upload one PDF and ask questions about its contents. I use retrieval-augmented generation (RAG) to find relevant parts of the document and provide them to a language model before it answers.
+StudyBear is my AI research assistant and study buddy. It lets a user upload one PDF and ask questions about its contents. I use retrieval-augmented generation (RAG) to find relevant parts of the document and provide them to a language model before it answers.
 
 My goal is to make the application reliable enough to share publicly and feature on my resume. I want to keep hosting and API usage within free tiers where possible, while being honest about their limits and any costs that could arise.
+
+## Future vision
+
+I want StudyBear to become a personal research and learning companion, beyond chatting with one paper:
+
+- Let researchers write their own notes and it would like a docs by google but simpler, better and more friendly UI.
+- When user gives a paper, ai will give a structured summary (intro, motivation, gap, main finding, pros, cons, conclusion and limitation in short and simple words ELI5)
+- Help users organize and remember insights across many papers, including when they read several papers a day. so basically, storing things for each paper so user can revisit previous study.
+- Potentially help users discover similar papers or explore topics.
+- Add a study environment for the user, no disturbance etc, just the paper and ai, that does not answer anything else and makes the user stick to study
+- Timer or alarm, user can set timer or alarm and then application will remind the user to go and stretch.
+- Open to more ideas, that makes our application more than RAG.
+- All the data would be saved on the user storage, so user needs to connect to a local database only one time in the start of the application, and then that path would be remember by the application, user can update the path later. user notes etc would be saved here. This is one time only, not everytime user opens the application.
+
+These are future goals, not features currently available. Persistent storage, privacy, and free-tier limits will need consideration before implementation.
 
 ## How it works today
 
@@ -26,15 +43,15 @@ My goal is to make the application reliable enough to share publicly and feature
 
 ## Technology and services
 
-| Component | Current choice |
-| --- | --- |
-| Language and interface | Python, Streamlit, custom CSS |
-| PDF processing | LangChain `PyPDFLoader` and `pypdf` |
-| RAG orchestration | LangChain and LangChain Expression Language |
-| Embeddings | Google Generative AI API, `gemini-embedding-001` |
-| Vector store | ChromaDB, created without a persistence directory |
-| Answer generation | Groq API, `llama-3.3-70b-versatile`, temperature 0 |
-| Configuration | `python-dotenv` and environment variables |
+| Component              | Current choice                                       |
+| ---------------------- | ---------------------------------------------------- |
+| Language and interface | Python, Streamlit, custom CSS                        |
+| PDF processing         | LangChain `PyPDFLoader` and `pypdf`              |
+| RAG orchestration      | LangChain and LangChain Expression Language          |
+| Embeddings             | Google Generative AI API, `gemini-embedding-001`   |
+| Vector store           | ChromaDB, created without a persistence directory    |
+| Answer generation      | Groq API, `llama-3.3-70b-versatile`, temperature 0 |
+| Configuration          | `python-dotenv` and environment variables          |
 
 The APIs are external services: document chunks are sent to Google for embeddings, and retrieved text plus the user's question are sent to Groq for generation. Free-tier availability, quotas, model access, and pricing can change, so I need to check the providers' current terms and usage limits before publishing. The application does not enforce a global spending cap.
 

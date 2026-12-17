@@ -5,7 +5,7 @@ from backend import embed_and_index_pdf, execute_rag_qa
 
 # 1. Page Configuration and Styling
 st.set_page_config(
-    page_title="ScholarGPT Workspace", 
+    page_title="StudyBear Workspace",
     page_icon="📚", 
     layout="centered"
 )
@@ -135,8 +135,8 @@ st.markdown("""
 """, unsafe_allow_html=True)
 
 # Modernized Title Components
-st.markdown('<h1 class="gradient-title">ScholarGPT</h1>', unsafe_allow_html=True)
-st.markdown('<p class="gradient-subtitle">Your Personal AI Research Assistant and Study Buddy!</p>', unsafe_allow_html=True)
+st.markdown('<h1 class="gradient-title">StudyBear</h1>', unsafe_allow_html=True)
+st.markdown('<p class="gradient-subtitle">Read beyond the page. Think beyond the answer.</p>', unsafe_allow_html=True)
 
 # Initialize structural limit and chat list arrays within global session dictionary
 if "query_count" not in st.session_state:

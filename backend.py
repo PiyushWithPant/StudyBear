@@ -56,7 +56,7 @@ def embed_and_index_pdf(pdf_file_path: str):
     vector_db = Chroma.from_documents(      # Transient in-memory vector store for testing
         documents = text_chunks,
         embedding = google_emeddings,
-        collection_name = "ScholarGPT_pdf_chunks"
+        collection_name = "StudyBear_pdf_chunks"
     )
 
     retriever = vector_db.as_retriever(search_kwargs={"k": 3})  # Retrieve top k relevant chunks

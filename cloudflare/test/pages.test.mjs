@@ -3,9 +3,9 @@ import assert from "node:assert/strict";
 import { onRequest } from "../../functions/api/[[path]].js";
 
 test("Pages forwards the original request and backend response", async () => {
-  const request = new Request("https://scholargpt.pages.dev/api/answer", {
+  const request = new Request("https://studybear.pages.dev/api/answer", {
     method: "POST",
-    headers: { origin: "https://scholargpt.pages.dev" },
+    headers: { origin: "https://studybear.pages.dev" },
     body: "question data",
   });
   const expected = new Response("backend answer", { status: 200 });
@@ -21,7 +21,7 @@ test("Pages forwards the original request and backend response", async () => {
 
 test("Pages reports a backend connection failure", async () => {
   const response = await onRequest({
-    request: new Request("https://scholargpt.pages.dev/api/embed"),
+    request: new Request("https://studybear.pages.dev/api/embed"),
     env: { BACKEND: { fetch: async () => { throw new Error("sensitive details"); } } },
   });
   assert.equal(response.status, 503);

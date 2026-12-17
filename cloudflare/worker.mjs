@@ -104,7 +104,7 @@ export default {
       if (!validText(result?.response, 20000)) throw new Error("Unexpected answer response.");
       return json({ answer: result.response });
     } catch (error) {
-      console.error("ScholarGPT API request failed", url.pathname, error instanceof Error ? error.name : "UnknownError");
+      console.error("StudyBear API request failed", url.pathname, error instanceof Error ? error.name : "UnknownError");
       return json({ error: "The AI service is unavailable or its free allowance may be exhausted. Please try again later." }, 503);
     }
   },
