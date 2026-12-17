@@ -63,7 +63,7 @@ studybear/
 1. Clone the Workspace
 
 ```
-git clone https://github.com/PiyushWithPant/ScholarGPT.git StudyBear
+git clone https://github.com/PiyushWithPant/StudyBear.git
 ```
 
 Go to the root dir
