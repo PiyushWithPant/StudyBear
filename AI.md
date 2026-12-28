@@ -2,6 +2,57 @@
 
 My motto: **Read beyond the page. Think beyond the answer.**
 
+The priority is to be credit efficient and focus on most important things only, while avoiding unnecessary AI tokens usage.
+
+## Start here (current status, December 2026)
+
+If I start a new chat, this section tells me where I am.
+
+**Name and brand**
+
+- The project was called ScholarGPT. I renamed it to **StudyBear** (I picked it over names like BusyBee) because it feels friendly, like a study buddy.
+- Motto, used in the app subtitle, README, and here: **Read beyond the page. Think beyond the answer.**
+- GitHub repo: `https://github.com/PiyushWithPant/StudyBear` (renamed from `ScholarGPT`, history kept). Local `origin` points there, branch `main`. The local folder is still named `ScholarGPT`, which does not matter.
+
+**Goal**
+
+- A free, always-on public link for my resume, with no Streamlit header and no sleeping server. Then I want to keep improving quality and add the future features below.
+
+**Architecture I chose (all free tier)**
+
+- **Cloudflare Pages** (project `studybear`) serves the website and is the public resume link: `https://studybear.pages.dev`, once created.
+- **Cloudflare Worker** (`studybear`) is the hidden backend. It runs Workers AI, because Pages cannot hold the AI binding in my setup. Pages forwards `/api/*` to it through the `BACKEND` service binding in `wrangler.jsonc`, via `functions/api/[[path]].js`.
+- The Google/Groq Streamlit version (`app.py`, `backend.py`) stays only as a backup.
+
+**Done**
+
+- [X] Rebuilt the app for Cloudflare Workers AI (browser PDF.js plus Worker API). 6 focused tests pass, and the build, Pages Functions build, and Worker dry-run pass.
+- [X] Renamed everything to StudyBear and added the motto.
+- [X] Pushed to `PiyushWithPant/StudyBear` on `main`.
+- [X] Deployed the backend Worker `studybear` with `npm run worker:deploy`. It is live at `https://studybear.piyushpant15.workers.dev` with the AI, rate limiter, and assets bindings. This URL also serves the full app, but it is not my preferred resume link.
+
+**Next steps (not done yet)**
+
+1. Create the Pages project in the Cloudflare dashboard. **Do not** use "Create application, From Git repository": that menu creates a *Worker* (it shows a "Deploy command" field) and says `studybear` already exists. Instead, open `https://dash.cloudflare.com/<account-id>/workers-and-pages/create/pages`, or look for "Looking to deploy Pages? Get started", then choose Connect to Git and `PiyushWithPant/StudyBear`. Use these settings:
+   - Project name: `studybear`. If it is taken, pick another and update `name` in `wrangler.jsonc`.
+   - Production branch: `main`
+   - Framework preset: None
+   - Build command: `npm ci && npm run build`
+   - Build output directory: `dist`
+   - Environment variable if needed: `SKIP_DEPENDENCY_INSTALL=1`
+2. Open the Pages URL, upload `data/pdf/rag_notes.pdf`, and ask a question to confirm real AI answers and that the rate limiter gets the visitor IP through the service binding.
+3. If my account no longer offers Pages, fall back to the Worker URL or a custom domain on the Worker.
+4. Update the README and this file with the real link and verified status.
+5. Only after the new link works, decide whether to delete the old `scholargpt-demo` Worker. It is still live.
+6. Then improve quality and start the future vision features.
+
+**My work laptop setup (corporate network)**
+
+- GitHub and Cloudflare are only reachable through the corporate proxy. Plain `git push` fails with "Could not resolve host". I push and deploy with small Node helper scripts that ask for my proxy login each time and never save it.
+- Node is not installed system-wide. I use a portable `node.exe`, so `node` alone is not recognized in PowerShell.
+- PowerShell blocks `.ps1` scripts, so I use Node scripts or one-line commands.
+- Wrangler is already logged in to my Cloudflare account. Local `wrangler dev` cannot reach Workers AI from this network, so I test real AI on the deployed site.
+
 ## StudyBear and Cloudflare migration
 
 I am renaming the project to StudyBear and preparing its interface for Cloudflare Pages with GitHub-connected deployments. Pages is configured to forward API requests through a service binding to a `studybear` Worker. The Worker uses Workers AI's `@cf/meta/llama-3.3-70b-instruct-fp8-fast` for answers and `@cf/baai/bge-base-en-v1.5` for embeddings. The previous Streamlit implementation and its Google/Groq model configuration remain in `app.py` and `backend.py` as a backup. The old `scholargpt-demo` Worker remains deployed until the renamed setup is deployed and verified.
@@ -29,7 +80,8 @@ I want StudyBear to become a personal research and learning companion, beyond ch
 - Add a study environment for the user, no disturbance etc, just the paper and ai, that does not answer anything else and makes the user stick to study
 - Timer or alarm, user can set timer or alarm and then application will remind the user to go and stretch.
 - Open to more ideas, that makes our application more than RAG.
-- All the data would be saved on the user storage, so user needs to connect to a local database only one time in the start of the application, and then that path would be remember by the application, user can update the path later. user notes etc would be saved here. This is one time only, not everytime user opens the application.
+- All the data would be saved on the user storage, so user needs to connect to a local database only one time in the start of the application, and then that path would be remember by the oapplication, user can update the path later. user notes etc would be saved here. This is one time only, not everytime user opens the application.
+- TODOs
 
 These are future goals, not features currently available. Persistent storage, privacy, and free-tier limits will need consideration before implementation.
 
@@ -96,7 +148,7 @@ The current dependency list is fully pinned and has not been verified on every o
 
 ## Deployment direction
 
-My priority is a public resume link using Cloudflare's free tier. The Worker-hosted version is live; the Pages migration and GitHub connection are not complete. The Worker remains publicly accessible until its route is explicitly disabled. Verify the Pages service binding, provider quotas, privacy, security, and running costs before relying on the new link. The repository also lists a Streamlit Community Cloud URL, but its current availability has not been verified here.
+My priority is a public resume link using Cloudflare's free tier. The code is on GitHub (`PiyushWithPant/StudyBear`) and the backend Worker `studybear` is deployed. The Pages project is not created yet; see "Start here" for the exact steps. The Worker remains publicly accessible until its route is explicitly disabled. Verify the Pages service binding, provider quotas, privacy, security, and running costs before relying on the new link. The repository also lists a Streamlit Community Cloud URL, but its current availability has not been verified here.
 
 ## Working on this project
 

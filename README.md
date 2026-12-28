@@ -15,9 +15,11 @@ npm run build
 npm run dev
 ```
 
+The homepage is the **Cabin Desk**, an original illustrated first-person dashboard. Click the monitor or press **Enter** to open the PDF workspace. Move the mouse (or drag on touch screens, or use the arrow keys) to look around, click the window to take in the view, sip the coffee, eat the sandwich, and click the lantern to switch between lit and dark mode (remembered on this device). Mouse-driven movement is disabled when reduced motion is requested. The notebook and small to-do diary are placeholders; they do not save data yet.
+
 Pages Git integration should use the repository root, `main` as its production branch, `npm run build` as its build command, and `dist` as its output directory. Set the build environment variable `SKIP_DEPENDENCY_INSTALL=1` and use `npm ci && npm run build` instead if automatic dependency detection also tries to install the original Python dependencies. `.nvmrc` selects the Node version. The Pages project name must match `wrangler.jsonc`; if `studybear` is unavailable, update it to the actual project name.
 
-The backend Worker must exist in the same Cloudflare account under the service name in `wrangler.jsonc`. `npm run worker:deploy` deploys that Worker and should only be run intentionally. Workers AI calls require an eligible Cloudflare account and consume its allowance, including during local development. The browser-side question limit and approximate per-IP rate limit do not prevent all abuse. The Worker-hosted version was tested with a sample PDF and real AI; the Pages integration has not yet been deployed or verified end to end.
+The backend Worker must exist in the same Cloudflare account under the service name in `wrangler.jsonc`. `npm run worker:deploy` deploys that Worker and should only be run intentionally. Workers AI calls require an eligible Cloudflare account and consume its allowance, including during local development. The browser-side question limit and approximate per-IP rate limit do not prevent all abuse. The `studybear` backend Worker is deployed. The Pages project has not yet been created or verified end to end.
 
 The original Google/Groq Streamlit implementation remains below and in `app.py` and `backend.py`. Its setup requires both `GOOGLE_API_KEY` and `GROQ_API_KEY`.
 
