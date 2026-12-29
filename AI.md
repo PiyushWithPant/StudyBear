@@ -49,6 +49,7 @@ If I start a new chat, this section tells me where I am.
 **My work laptop setup (corporate network)**
 
 - GitHub and Cloudflare are only reachable through the corporate proxy. Plain `git push` fails with "Could not resolve host". I push and deploy with small Node helper scripts that ask for my proxy login each time and never save it.
+- Commits must show only me: author `Piyush Pant <piyushpant15@gmail.com>`, with no Copilot/AI co-author trailers or AI mentions in commit messages.
 - Node is not installed system-wide. I use a portable `node.exe`, so `node` alone is not recognized in PowerShell.
 - PowerShell blocks `.ps1` scripts, so I use Node scripts or one-line commands.
 - Wrangler is already logged in to my Cloudflare account. Local `wrangler dev` cannot reach Workers AI from this network, so I test real AI on the deployed site.
