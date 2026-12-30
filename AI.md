@@ -83,6 +83,10 @@ I want StudyBear to become a personal research and learning companion, beyond ch
 - Open to more ideas, that makes our application more than RAG.
 - All the data would be saved on the user storage, so user needs to connect to a local database only one time in the start of the application, and then that path would be remember by the oapplication, user can update the path later. user notes etc would be saved here. This is one time only, not everytime user opens the application.
 - TODOs
+- Photo
+- About me
+- Interactive book session (deep learning, rag notes, about me, etc things)
+- perhaps 2 windows to the sides, and the computer in the mid with the book shelf above it.
 
 These are future goals, not features currently available. Persistent storage, privacy, and free-tier limits will need consideration before implementation.
 

@@ -4,7 +4,7 @@ const world = cabin.querySelector(".world");
 const room = cabin.querySelector(".room");
 const research = document.querySelector("#research");
 const reduced = matchMedia("(prefers-reduced-motion: reduce)");
-const view = { x: .7625, y: .2833, w: .2125, h: .3889 };
+const view = { x: .77, y: .2965, w: .2675, h: .349 };
 const look = { x: 0, y: 0, z: 0, tx: 0, ty: 0, tz: 0 };
 let frame = 0;
 let last = 0;
@@ -15,7 +15,7 @@ let dragged = false;
 
 const clamp = (value) => Math.max(-1, Math.min(1, value));
 // A small dead zone keeps the monitor steady while the cursor rests near the centre.
-const curve = (value, dead) => Math.sign(value) * (Math.max(0, Math.abs(value) - dead) / (1 - dead)) ** 1.2;
+const curve = (value, dead) => Math.sign(value) * (Math.max(0, Math.abs(value) - dead) / (1 - dead)) ** 2;
 
 function measure() {
   maxX = Math.max(1, (world.offsetWidth - innerWidth) / 2);
@@ -31,14 +31,14 @@ function render() {
   const scale = 1.05 + (zoom - 1.05) * z;
   const x = -look.x * maxX * free - (view.x - .5) * width * zoom * z;
   const y = -look.y * maxY * free - (view.y - .5) * height * zoom * z;
-  world.style.transform = `translate(-50%, -50%) translate3d(${x}px, ${y}px, 0) scale(${scale}) rotateY(${look.x * 2.2 * free}deg) rotateX(${-look.y * 1.4 * free}deg)`;
-  room.style.transform = `translate3d(${look.x * maxX * .12 * free}px, ${look.y * maxY * .08 * free}px, 0)`;
+  world.style.transform = `translate(-50%, -50%) translate3d(${x}px, ${y}px, 0) scale(${scale}) rotateY(${look.x * 2.2 * free}deg) rotateX(${-look.y * .8 * free}deg)`;
+  room.style.transform = `translate3d(${look.x * maxX * .12 * free}px, ${look.y * maxY * .05 * free}px, 0)`;
 }
 
 function tick(now) {
   const seconds = Math.min(.05, (now - last) / 1000);
   last = now;
-  const turn = reduced.matches ? 1 : 1 - Math.exp(-seconds / .2);
+  const turn = reduced.matches ? 1 : 1 - Math.exp(-seconds / .8);
   const lean = reduced.matches ? 1 : 1 - Math.exp(-seconds / .45);
   look.x += (look.tx - look.x) * turn;
   look.y += (look.ty - look.y) * turn;
@@ -81,7 +81,7 @@ addEventListener("pointercancel", () => { drag = null; });
 cabin.addEventListener("pointermove", (event) => {
   if (look.tz) return;
   if (event.pointerType === "mouse") {
-    if (!reduced.matches) aim(curve(event.clientX / innerWidth * 2 - 1, .08), curve(event.clientY / innerHeight * 2 - 1, .14));
+    if (!reduced.matches) aim(curve(event.clientX / innerWidth * 2 - 1, .3), curve(event.clientY / innerHeight * 2 - 1, .35));
   } else if (drag) {
     const dx = event.clientX - drag.x;
     const dy = event.clientY - drag.y;
@@ -136,16 +136,26 @@ function label(button, text) {
 }
 
 const lantern = cabin.querySelector("[data-action=lantern]");
-function setLantern(lit) {
+const LEVELS = ["off", "mid", "full"];
+let saved = null;
+try { saved = localStorage.getItem("studybear-lantern-brightness"); } catch {}
+let brightness = saved !== null && LEVELS[Number(saved)] ? Number(saved) : 2;
+if (saved === null && root.classList.contains("lights-out")) brightness = 0;
+cabin.dataset.brightness = LEVELS[brightness];
+// The lantern cycles down: full -> off -> mid -> full.
+const nextLevel = (level) => level === 0 ? 1 : level === 2 ? 0 : level + 1;
+function setLantern(level) {
+  brightness = level;
+  cabin.dataset.brightness = LEVELS[level];
+  const lit = level > 0;
   root.classList.toggle("lights-out", !lit);
   lantern.setAttribute("aria-pressed", String(lit));
-  label(lantern, lit ? "Turn the lantern off" : "Light the lantern");
+  label(lantern, lit ? "Turn off Lantern" : "Turn on Lantern");
 }
-setLantern(!root.classList.contains("lights-out"));
+setLantern(brightness);
 lantern.addEventListener("click", () => {
-  const lit = root.classList.contains("lights-out");
-  setLantern(lit);
-  try { localStorage.setItem("studybear-lantern", lit ? "on" : "off"); } catch {}
+  setLantern(nextLevel(brightness));
+  try { localStorage.setItem("studybear-lantern-brightness", brightness); } catch {}
 });
 
 const mug = cabin.querySelector("[data-action=coffee]");
