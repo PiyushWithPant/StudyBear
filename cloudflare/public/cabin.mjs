@@ -136,26 +136,25 @@ function label(button, text) {
 }
 
 const lantern = cabin.querySelector("[data-action=lantern]");
-const LEVELS = ["off", "mid", "full"];
-let saved = null;
-try { saved = localStorage.getItem("studybear-lantern-brightness"); } catch {}
-let brightness = saved !== null && LEVELS[Number(saved)] ? Number(saved) : 2;
-if (saved === null && root.classList.contains("lights-out")) brightness = 0;
-cabin.dataset.brightness = LEVELS[brightness];
-// The lantern cycles down: full -> off -> mid -> full.
-const nextLevel = (level) => level === 0 ? 1 : level === 2 ? 0 : level + 1;
+const levels = ["off", "low", "medium", "max"];
+const nextLevel = (level) => levels[(levels.indexOf(level) + 1) % levels.length];
 function setLantern(level) {
-  brightness = level;
-  cabin.dataset.brightness = LEVELS[level];
-  const lit = level > 0;
-  root.classList.toggle("lights-out", !lit);
-  lantern.setAttribute("aria-pressed", String(lit));
-  label(lantern, lit ? "Turn off Lantern" : "Turn on Lantern");
+  root.dataset.brightness = level;
+  root.classList.toggle("lights-out", level === "off");
+  const next = nextLevel(level);
+  const action = next === "off" ? "Turn off Lantern" : next === "low" ? "Turn on Lantern" : `Set lantern to ${next}`;
+  lantern.dataset.label = action;
+  lantern.setAttribute("aria-label", `Lantern brightness: ${level}. ${action}`);
 }
-setLantern(brightness);
+setLantern(root.dataset.brightness ?? "max");
 lantern.addEventListener("click", () => {
-  setLantern(nextLevel(brightness));
-  try { localStorage.setItem("studybear-lantern-brightness", brightness); } catch {}
+  const level = nextLevel(root.dataset.brightness);
+  setLantern(level);
+  try {
+    localStorage.setItem("studybear-lantern-brightness", level);
+  } catch (error) {
+    console.warn("Could not save the lantern brightness.", error);
+  }
 });
 
 const mug = cabin.querySelector("[data-action=coffee]");

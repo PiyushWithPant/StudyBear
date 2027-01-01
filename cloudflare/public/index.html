@@ -5,13 +5,25 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="A quiet cabin desk for studying research papers after dark.">
   <title>StudyBear | The Cabin Desk</title>
-  <script>try { var b = localStorage.getItem("studybear-lantern-brightness"); if (b === null) b = localStorage.getItem("studybear-lantern") === "off" ? "0" : "2"; if (b === "0") document.documentElement.classList.add("lights-out"); document.documentElement.dataset.brightness = b; } catch {}</script>
+  <script>
+    try {
+      const saved = localStorage.getItem("studybear-lantern-brightness");
+      const legacy = { "0": "off", "1": "medium", "2": "max", "3": "max" };
+      const level = saved === null ? (localStorage.getItem("studybear-lantern") === "off" ? "off" : "max") : (Object.hasOwn(legacy, saved) ? legacy[saved] : saved);
+      if (["off", "low", "medium", "max"].includes(level)) {
+        document.documentElement.dataset.brightness = level;
+        document.documentElement.classList.toggle("lights-out", level === "off");
+      }
+    } catch (error) {
+      console.warn("Could not read the saved lantern brightness.", error);
+    }
+  </script>
   <link rel="stylesheet" href="/styles.css">
   <script type="module" src="/cabin.mjs"></script>
   <script type="module" src="/app.mjs"></script>
 </head>
 <body>
-  <main class="cabin" data-coffee="3" data-sandwich="0" data-brightness="full" aria-label="StudyBear cabin desk">
+  <main class="cabin" data-coffee="3" data-sandwich="0" aria-label="StudyBear cabin desk">
     <div class="breath">
       <div class="world">
         <div class="room">
@@ -42,16 +54,19 @@
               <stop stop-color="#5a3a1c" stop-opacity=".85"/><stop offset=".3" stop-color="#ffcf8a" stop-opacity=".55"/><stop offset=".55" stop-color="#ffb25c" stop-opacity=".35"/><stop offset="1" stop-color="#3a2614" stop-opacity=".85"/>
             </linearGradient>
             <linearGradient id="metal">
-              <stop stop-color="#1a1b1d"/><stop offset=".4" stop-color="#4a4b4f"/><stop offset=".6" stop-color="#2c2d30"/><stop offset="1" stop-color="#121214"/>
+              <stop stop-color="#1b2128"/><stop offset=".4" stop-color="#4b5560"/><stop offset=".6" stop-color="#2e3740"/><stop offset="1" stop-color="#151a20"/>
             </linearGradient>
             <linearGradient id="bezel" x2="0" y2="1">
               <stop stop-color="#26272a"/><stop offset=".06" stop-color="#121315"/><stop offset="1" stop-color="#0a0a0b"/>
             </linearGradient>
-            <linearGradient id="enamel">
-              <stop stop-color="#b8ad97"/><stop offset=".22" stop-color="#e6dcc4"/><stop offset=".42" stop-color="#fbf5e4"/><stop offset=".55" stop-color="#efe6cf"/><stop offset=".8" stop-color="#c9bda2"/><stop offset="1" stop-color="#a2957c"/>
+            <linearGradient id="standBase" x1="0" y1="0" x2=".8" y2="1">
+              <stop stop-color="#4c5661"/><stop offset=".5" stop-color="#323b45"/><stop offset="1" stop-color="#242b33"/>
             </linearGradient>
-            <linearGradient id="enamelRim" x2="1" y2="0">
-              <stop stop-color="#9aa39b"/><stop offset=".5" stop-color="#e8ebe4"/><stop offset="1" stop-color="#8b948c"/>
+            <linearGradient id="ceramic">
+              <stop stop-color="#b8a78c"/><stop offset=".25" stop-color="#f8efdc"/><stop offset=".56" stop-color="#e8dcc4"/><stop offset="1" stop-color="#a69377"/>
+            </linearGradient>
+            <linearGradient id="ceramicRim" x2="0" y2="1">
+              <stop stop-color="#fff5df"/><stop offset="1" stop-color="#af9b80"/>
             </linearGradient>
             <radialGradient id="plate" cy=".45">
               <stop stop-color="#f1ece2"/><stop offset=".7" stop-color="#ddd6c8"/><stop offset="1" stop-color="#a69f91"/>
@@ -80,7 +95,7 @@
             <filter id="b4"><feGaussianBlur stdDeviation="4"/></filter>
             <filter id="b10"><feGaussianBlur stdDeviation="10"/></filter>
             <filter id="b24"><feGaussianBlur stdDeviation="24"/></filter>
-            <clipPath id="rim"><ellipse cx="1010" cy="602" rx="29" ry="7.5"/></clipPath>
+            <clipPath id="rim"><ellipse cx="1010" cy="601" rx="30" ry="9"/></clipPath>
             <mask id="bites" maskUnits="userSpaceOnUse" x="1040" y="690" width="220" height="110">
               <rect x="1040" y="690" width="220" height="110" fill="#fff"/>
               <g fill="#000">
@@ -100,15 +115,20 @@
           <ellipse class="lantern-light" cx="380" cy="625" rx="840" ry="320" fill="url(#pool)" style="mix-blend-mode: screen"/>
 
           <path d="M992 268 1046 284v212l-54-10Z" fill="#000" opacity=".4" filter="url(#b24)"/>
-          <ellipse cx="820" cy="594" rx="128" ry="17" fill="#000" opacity=".55" filter="url(#b10)"/>
+          <ellipse cx="806" cy="595" rx="84" ry="10" fill="#000" opacity=".65" filter="url(#b4)"/>
           <path d="M822 590 1010 614 1000 626 812 602Z" fill="#000" opacity=".3" filter="url(#b10)"/>
-          <path d="M786 526h28l6 60h-40Z" fill="url(#metal)"/>
-          <path d="M716 589q84-16 168 0 4 8-6 12-78 12-156 0-10-4-6-12Z" fill="url(#metal)"/>
-          <path d="M724 588q76-13 152 0" fill="none" stroke="#8a8b90" stroke-opacity=".5"/>
-          <rect x="606" y="292" width="388" height="236" rx="7" fill="url(#bezel)" stroke="#3b3c40"/>
-          <path d="M614 293h372" stroke="#fff" stroke-opacity=".12"/>
-          <rect x="620" y="306" width="360" height="206" fill="#070b0e"/>
-          <circle cx="980" cy="520" r="1.6" fill="#6fae7f"/>
+          <path d="M735 581h130l13 11v4q0 3-6 3H728q-6 0-6-3v-4Z" fill="#16181a"/>
+          <path d="M735 581h130l13 11q1 3-6 3H728q-7 0-6-3Z" fill="url(#standBase)"/>
+          <path d="M728 595h144" stroke="#96999d" stroke-opacity=".27"/>
+          <path d="M786 518h28v63q-14 8-28 0Z" fill="url(#metal)"/>
+          <path d="M790 525v55" stroke="#fff" stroke-opacity=".13"/>
+          <path d="M786 519h28v11h-28Z" fill="#101114" opacity=".65"/>
+          <rect x="611" y="298" width="378" height="228" rx="8" fill="#252c34" stroke="#161b21"/>
+          <rect x="614" y="300" width="372" height="223" rx="6" fill="url(#bezel)" stroke="#55595d"/>
+          <path d="M621 301h358" stroke="#e1edfa" stroke-opacity=".16"/>
+          <rect x="620" y="306" width="360" height="206" rx="3" fill="#070b0e"/>
+          <circle cx="976" cy="518" r="3" fill="#9ad7b4" opacity=".35" filter="url(#b4)"/>
+          <circle cx="976" cy="518" r="1.25" fill="#9ad7b4"/>
 
           <ellipse cx="388" cy="606" rx="86" ry="14" fill="#000" opacity=".65" filter="url(#b4)"/>
           <path d="M322 600q58 14 116 0v-18q-58-12-116 0Z" fill="url(#brass)"/>
@@ -118,8 +138,10 @@
           <path class="lantern-light" d="M346 570c-28-48-16-118 10-136h48c26 18 38 88 10 136Z" fill="url(#glassLit)"/>
           <g class="lantern-light">
             <ellipse cx="380" cy="514" rx="34" ry="48" fill="#ffb35c" filter="url(#b10)"/>
-            <path d="M380 474c-10 18-17 34-10 48 3 8 17 8 20 0 6-14 0-30-10-48Z" fill="#ffcf7a"/>
-            <path d="M380 494c-4 9-7 18-3 25 2 4 6 4 8 0 3-7 0-16-5-25Z" fill="#fff6d6"/>
+            <g class="flame">
+              <path d="M380 474c-10 18-17 34-10 48 3 8 17 8 20 0 6-14 0-30-10-48Z" fill="#ffcf7a"/>
+              <path d="M380 494c-4 9-7 18-3 25 2 4 6 4 8 0 3-7 0-16-5-25Z" fill="#fff6d6"/>
+            </g>
           </g>
           <rect x="377" y="522" width="6" height="40" fill="#3a2a1c"/>
           <path d="M350 566q-16-64 8-132m54 132q16-64-8-132m-24 136V436" fill="none" stroke="#2c1e14" stroke-width="3.5"/>
@@ -148,13 +170,14 @@
           <ellipse cx="1024" cy="668" rx="50" ry="10" fill="#000" opacity=".6" filter="url(#b4)"/>
           <path d="M1036 664 1112 674 1102 684 1032 674Z" fill="#000" opacity=".35" filter="url(#b4)"/>
           <g class="mug">
-            <path d="M1044 612c30-4 34 40 0 46" fill="none" stroke="#8f8471" stroke-width="10" stroke-linecap="round"/>
-            <path d="M1044 612c30-4 34 40 0 46" fill="none" stroke="#fffdf4" stroke-opacity=".7" stroke-width="2.5" stroke-linecap="round"/>
-            <path d="M976 600q-2 34 6 60 28 16 56 0 8-26 6-60Z" fill="url(#enamel)"/>
-            <path d="M982 658q28 15 56 0" fill="none" stroke="#6e6350" stroke-width="3" stroke-opacity=".7"/>
-            <path d="M978 646q32 14 64 0" fill="none" stroke="#8a5a3a" stroke-opacity=".4" stroke-width="2"/>
-            <ellipse cx="1010" cy="600" rx="34" ry="9.5" fill="url(#enamelRim)"/>
-            <ellipse cx="1010" cy="600" rx="29" ry="7.5" fill="#171009"/>
+            <path d="M1040 615c34-12 42 27-1 35" fill="none" stroke="#8b795f" stroke-width="11" stroke-linecap="round"/>
+            <path d="M1040 614c33-12 40 26-1 35" fill="none" stroke="url(#ceramicRim)" stroke-width="8" stroke-linecap="round"/>
+            <path d="M975 601c0 26 4 54 16 62 9 7 28 7 39 0 11-8 15-36 15-62Z" fill="url(#ceramic)" stroke="#9e8a70"/>
+            <path d="M982 641q27 13 56 0" fill="none" stroke="#68796d" stroke-width="3" stroke-opacity=".78"/>
+            <path d="M985 648q24 12 50 0" fill="none" stroke="#68796d" stroke-width="1" stroke-opacity=".55"/>
+            <path d="M981 613q1 14 4 22" fill="none" stroke="#fff5df" stroke-opacity=".65" stroke-width="2" stroke-linecap="round"/>
+            <ellipse cx="1010" cy="601" rx="35" ry="12" fill="url(#ceramicRim)"/>
+            <ellipse cx="1010" cy="601" rx="30" ry="9" fill="#2a1c13"/>
             <g clip-path="url(#rim)">
               <g class="coffee">
                 <ellipse cx="1010" cy="602" rx="28" ry="7" fill="#3a2214"/>
@@ -163,9 +186,6 @@
                 <path d="M1014 598q8 2 14 0" fill="none" stroke="#c99b72" stroke-opacity=".35" stroke-width="1.5"/>
               </g>
             </g>
-            <path d="M986 608q1 28 4 50" stroke="#fff" stroke-opacity=".22" stroke-width="4.5" stroke-linecap="round"/>
-            <path d="M1032 610q-1 24-3 44" stroke="#000" stroke-opacity=".25" stroke-width="3" stroke-linecap="round"/>
-            <path d="M996 664q14 6 28 0" fill="none" stroke="#fff" stroke-opacity=".1" stroke-width="2"/>
           </g>
           <g class="steam" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" filter="url(#b4)">
             <path d="M1004 590q-10-14 2-28t-2-28" stroke-opacity=".18"/>
@@ -229,6 +249,7 @@
               <rect x="352" y="910" width="66" height="24" rx="4"/><rect x="424" y="910" width="38" height="24" rx="4"/><rect x="468" y="910" width="38" height="24" rx="4"/><rect x="512" y="910" width="300" height="24" rx="4"/><rect x="818" y="910" width="38" height="24" rx="4"/><rect x="862" y="910" width="38" height="24" rx="4"/><rect x="906" y="910" width="34" height="24" rx="4"/>
             </g>
             <rect x="326" y="828" width="640" height="10" rx="5" fill="#fff" opacity=".07"/>
+            <rect class="wireless-led" x="930" y="833" width="12" height="3" rx="1.5" fill="currentColor"/>
           </g>
           <g transform="rotate(2 1120 880)">
             <ellipse cx="1122" cy="884" rx="66" ry="46" fill="#000" opacity=".4"/>
@@ -237,15 +258,25 @@
             <path d="M1118 832v22" stroke="#1b1d21" stroke-width="3"/>
             <ellipse cx="1118" cy="862" rx="9" ry="13" fill="url(#kbKeys)" stroke="#15161a" stroke-width="2"/>
             <ellipse cx="1096" cy="850" rx="26" ry="14" fill="#fff" opacity=".06"/>
+            <rect class="wireless-led" x="1114" y="879" width="8" height="3" rx="1.5" fill="currentColor"/>
           </g>
         </svg>
 
         <button class="screen" type="button" aria-haspopup="dialog" data-open="research" aria-label="StudyBear. Press Enter to open a research paper">
-          <span class="screen-brand">StudyBear</span>
-          <span class="screen-line">Press <kbd>Enter</kbd> to open a research paper<span class="caret"></span></span>
-          <span class="screen-note">Project still in progress</span>
+          <span class="screen-bar">
+            <span class="screen-brand">StudyBear</span>
+          </span>
+          <span class="screen-main">
+            <svg class="screen-file" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h8l4 4v14H6zM14 3v5h4M9 12h6m-6 4h6"/></svg>
+            <span class="screen-heading">Research workspace</span>
+            <span class="screen-action">Open a research paper <span aria-hidden="true">&rarr;</span></span>
+          </span>
+          <span class="screen-status">
+            <span>Project still in progress</span>
+            <span>Press <kbd>Enter</kbd></span>
+          </span>
         </button>
-        <button class="hotspot lantern-spot" type="button" data-action="lantern" aria-pressed="true"></button>
+        <button class="hotspot lantern-spot" type="button" data-action="lantern" aria-label="Lantern brightness: Max. Turn off Lantern" data-label="Turn off Lantern"></button>
         <button class="hotspot notebook-spot" type="button" data-open="notebook" data-label="Open notebook" aria-label="Open notebook" aria-haspopup="dialog"></button>
         <button class="hotspot mug-spot" type="button" data-action="coffee" data-label="Sip coffee" aria-label="Sip coffee"></button>
         <button class="hotspot plate-spot" type="button" data-action="sandwich" data-label="Take a bite" aria-label="Take a bite of the sandwich"></button>

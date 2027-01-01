@@ -2,7 +2,7 @@
 
 My motto: **Read beyond the page. Think beyond the answer.**
 
-The priority is to be credit efficient and focus on most important things only, while avoiding unnecessary AI tokens usage.
+Finish StudyBear with the fewest necessary AI tokens and credits without sacrificing quality. Build on the current app and follow Piyush's priorities one iteration at a time. Make focused changes, preserve working behavior, and use the smallest checks that verify the actual outcome. Skip unrelated exploration, redesigns, and repeated checks.
 
 ## Start here (current status, December 2026)
 

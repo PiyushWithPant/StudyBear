@@ -15,7 +15,7 @@ npm run build
 npm run dev
 ```
 
-The homepage is the **Cabin Desk**, an original illustrated first-person dashboard. Click the monitor or press **Enter** to open the PDF workspace. Move the mouse (or drag on touch screens, or use the arrow keys) to look around, click the window to take in the view, sip the coffee, eat the sandwich, and click the lantern to switch between lit and dark mode (remembered on this device). Mouse-driven movement is disabled when reduced motion is requested. The notebook and small to-do diary are placeholders; they do not save data yet.
+The homepage is the **Cabin Desk**, an original illustrated first-person dashboard. Click the monitor or press **Enter** to open the PDF workspace. Move the mouse (or drag on touch screens, or use the arrow keys) to look around, click the window to take in the view, sip the coffee, and eat the sandwich. The lantern starts at max brightness on a fresh visit; click it to cycle through off, low, medium, and max. Your choice is remembered on this device. Mouse-driven movement is disabled when reduced motion is requested. The notebook and small to-do diary are placeholders; they do not save data yet.
 
 Pages Git integration should use the repository root, `main` as its production branch, `npm run build` as its build command, and `dist` as its output directory. Set the build environment variable `SKIP_DEPENDENCY_INSTALL=1` and use `npm ci && npm run build` instead if automatic dependency detection also tries to install the original Python dependencies. `.nvmrc` selects the Node version. The Pages project name must match `wrangler.jsonc`; if `studybear` is unavailable, update it to the actual project name.
 
